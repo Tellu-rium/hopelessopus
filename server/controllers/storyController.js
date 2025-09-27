@@ -9,7 +9,7 @@ const __dirname = path.resolve();
 const storyPath = path.join(__dirname, "story/storyreal.json");
 
 // Load JSON file
-const storyreal = JSON.parse(fs.readFileSync(storyPath, "utf-8"));
+// const storyreal = JSON.parse(fs.readFileSync(storyPath, "utf-8"));
 
 /** MongoDB: Get story by ID */
 export const getStoryById = async (req, res) => {
@@ -24,7 +24,7 @@ export const getStoryById = async (req, res) => {
   }
 };
 
-/** Local JSON: Get story by ID */
+/** Local JSON: Get story by ID 
 export const getLocalStoryById = (req, res) => {
   const { storyId } = req.params;
   const story = storyreal.find(s => s.storyID === storyId);
@@ -32,10 +32,10 @@ export const getLocalStoryById = (req, res) => {
   res.json(story);
 };
 
-/** Local JSON: Get all stories */
+/** Local JSON: Get all stories 
 export const getLocalStoryAll = (req, res) => {
   res.json(storyreal);
-};
+};*/
 
 /** MongoDB: Get current story for logged-in user */
 export const getCurrentStory = async (req, res) => {
@@ -44,7 +44,7 @@ export const getCurrentStory = async (req, res) => {
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
-    const storyId = user.currentStoryId || "0001";
+    const storyId = user.currentStoryId;
     const story = await Story.findOne({ storyID: storyId });
     if (!story) return res.status(404).json({ message: "Story not found" });
 

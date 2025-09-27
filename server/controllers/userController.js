@@ -16,11 +16,13 @@ const generateToken = (user) => {
 export const registerUser = async (req, res) => {
   try {
     // Validate required fields for teamLeader
-    const check = validateRequestBody(req.body, ["teamId", "teamLeader", "password"]);
-    if (!check.isValid) return res.status(400).json({ message: check.message });
+    // console.log(req.body)
+    // const check = validateRequestBody(req.body, ["teamId", "teamLeader", "password"]);
+    // if (!check.isValid) return res.status(400).json({ message: check.message });
 
     const { teamId, teamLeader, player2, password, role } = req.body;
 
+    console.log(req.body)
     // If player2 exists, validate it
     if (player2) {
       const player2Check = validateRequestBody(player2, ["name", "email"]);
@@ -48,8 +50,8 @@ export const registerUser = async (req, res) => {
       role: role || 2001,
     });
 
-    await newUser.save();
     const token = generateToken(newUser);
+    await newUser.save();
 
     res.status(201).json({
       message: "User registered successfully",
@@ -65,7 +67,7 @@ export const registerUser = async (req, res) => {
 export const loginUser = async (req, res) => {
   try {
     const check = validateRequestBody(req.body, ["email", "password"]);
-    if (!check.isValid) return res.status(400).json({ message: check.message });
+    // if (!check.isValid) return res.status(400).json({ message: check.message });
 
     const { email, password } = req.body;
 

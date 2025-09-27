@@ -15,5 +15,5 @@ export const validateRequestBody = (body, requiredFields = []) => {
     }
   }
 
-  return { valid: true };
+  return { isValid: true };
 };
