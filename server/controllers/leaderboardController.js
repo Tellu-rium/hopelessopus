@@ -1,4 +1,5 @@
-import { getAllUsers } from "./userController";
+import { getAllUsers } from "./userController.js";
+
 // ---------------- Leaderboard Controller ----------------
 import User from "../models/user.js";
 
