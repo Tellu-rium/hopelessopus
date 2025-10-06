@@ -15,8 +15,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import Profile from "./pages/Profile";
 import GameSlide from "./components/GameSlide";
-import Visual from "./Minigames/Visual.jsx";
-import M4 from "./Minigames/M4.jsx";
+import PatternsP3 from "./Minigames/PatternsP3";
 
 
 function App() {
@@ -73,8 +72,7 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/profile" element={<Profile setUser={setUser} />} />
-          <Route path="/M4" element={<M4 />} />
-          <Route path="/Steps" element={<Steps />} />
+          <Route path="/patterns" element={<PatternsP3 />} />
         </Routes>
       </>
     );
