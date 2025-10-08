@@ -1,33 +1,18 @@
 import React, { useState, useMemo, useEffect } from "react";
 import MinigameTimer from '../components/MinigameTimer';
+import { ChevronsRight } from 'lucide-react';
 
+// ... (DEFAULT_TOP, DEFAULT_LEFT, CORRECT_SOLUTION constants remain the same)
 const DEFAULT_TOP = [
-  [4],
-  [2, 3],
-  [7],
-  [6, 1],
-  [10],
-  [3, 5],
-  [8],
-  [7],
-  [4, 2],
-  [5],
+  [4], [2, 3], [7], [6, 1], [10],
+  [3, 5], [8], [7], [4, 2], [5],
 ];
 
 const DEFAULT_LEFT = [
-  [3, 2],
-  [7],
-  [9],
-  [10],
-  [1, 3, 4],
-  [8, 1],
-  [3, 6],
-  [1, 4, 1],
-  [2],
-  [2],
+  [3, 2], [7], [9], [10], [1, 3, 4],
+  [8, 1], [3, 6], [1, 4, 1], [2], [2],
 ];
 
-// ✅ Correct solution (G = 1, R = 2)
 const CORRECT_SOLUTION = [
   [0, 2], [0, 3], [0, 4], [0, 6], [0, 7],
   [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8],
@@ -41,25 +26,26 @@ const CORRECT_SOLUTION = [
   [9, 4], [9, 5],
 ];
 
+
 export default function LightGrid({
   topNumbers = DEFAULT_TOP,
   leftNumbers = DEFAULT_LEFT,
   solution = CORRECT_SOLUTION,
-  cellSize = 36,
-  leftWidth = 90,
+  cellSize = 40,      // 🔹 1. Increased cell size
+  leftWidth = 100,    // 🔹 2. Increased left clue area width
   config,
   onComplete,
   session,
   sessionApi,
 }) {
-  // accept loader props
-  // signature: ({ config, onComplete, session, sessionApi }) is passed by MinigameLoader
-  // but keep existing param structure by allowing extra props via rest args if necessary
-  // NOTE: MinigameLoader passes session and onComplete; we'll read them from props via arguments
-  // (React provides props as first arg; since we destructured above, we can instead access `arguments[0]`)
 
-
-  // Auto-fail when backend timer expires — set result and let loader finalize
+  const handleSkip = () => {
+    if (onComplete) {
+      onComplete();
+    }
+  };
+  
+  // ... (game logic functions remain the same) ...
   useEffect(() => {
     if (!session || session.completed) return;
     if (session.remainingSeconds === 0) {
@@ -76,9 +62,9 @@ export default function LightGrid({
   const [resultMsg, setResultMsg] = useState("");
 
   const COLORS = [
-    "#6b7489ff", // gray-blue (off)
-    "#48d354ff", // green (correct)
-    "#c73939ff", // red (wrong)
+    "#6b7489ff",
+    "#48d354ff",
+    "#c73939ff",
   ];
 
   const toggleCell = (r, c) => {
@@ -89,18 +75,16 @@ export default function LightGrid({
     });
   };
 
-  // ✅ Debugging: Fill correct green cells and mark rest red
   const fillCorrectSolution = () => {
     const filled = Array.from({ length: SIZE }, () =>
-      Array.from({ length: SIZE }, () => 2) // fill red by default
+      Array.from({ length: SIZE }, () => 2)
     );
     solution.forEach(([r, c]) => {
-      filled[r][c] = 1; // correct greens
+      filled[r][c] = 1;
     });
     setGrid(filled);
   };
 
-  // ✅ Submit: check correctness
   const checkSolution = () => {
     const solSet = new Set(solution.map(([r, c]) => `${r},${c}`));
     let allCorrect = true;
@@ -109,9 +93,8 @@ export default function LightGrid({
       for (let c = 0; c < SIZE; c++) {
         const key = `${r},${c}`;
         const isInSolution = solSet.has(key);
-
-        if (isInSolution && grid[r][c] !== 1) allCorrect = false; // should be green
-        if (!isInSolution && grid[r][c] !== 2) allCorrect = false; // should be red
+        if (isInSolution && grid[r][c] !== 1) allCorrect = false;
+        if (!isInSolution && grid[r][c] !== 2) allCorrect = false;
       }
     }
 
@@ -122,11 +105,12 @@ export default function LightGrid({
     }
   };
 
+
   const maxTopLines = useMemo(
     () => Math.max(...topNumbers.map((c) => c.length)),
     [topNumbers]
   );
-  const lineHeight = 20;
+  const lineHeight = 22; // 🔹 3. Increased line height for top clues
   const topAreaHeight = maxTopLines * lineHeight + 8;
 
   const gridTemplateColumns = `${leftWidth}px ${Array(SIZE)
@@ -137,7 +121,13 @@ export default function LightGrid({
     .join(" ")}`;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#1b2838] text-white">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#1b2838] text-white p-4">
+      <div className="mb-4">
+        <div className="bg-slate-800/60 rounded-full px-2 py-1 inline-block">
+          <MinigameTimer remainingSeconds={session?.remainingSeconds ?? null} triesLeft={session?.triesLeft ?? null} />
+        </div>
+      </div>
+
       <div
         className="grid border border-blue-900 bg-[#1b2a3a] p-4 rounded-xl shadow-[0_0_25px_rgba(0,0,50,0.4)]"
         style={{
@@ -162,7 +152,7 @@ export default function LightGrid({
             {nums.map((n, i) => (
               <div
                 key={i}
-                className="text-sm text-gray-300"
+                className="text-base text-gray-300" // 🔹 4. Increased font size
                 style={{ height: lineHeight, lineHeight: `${lineHeight}px` }}
               >
                 {n}
@@ -175,7 +165,7 @@ export default function LightGrid({
         {leftNumbers.map((nums, row) => (
           <div
             key={`left-${row}`}
-            className="flex items-center justify-end gap-[10px] pr-3 text-sm text-gray-300"
+            className="flex items-center justify-end gap-[10px] pr-3 text-base text-gray-300" // 🔹 4. Increased font size
             style={{
               gridColumn: 1,
               gridRow: row + 2,
@@ -225,14 +215,7 @@ export default function LightGrid({
           ))
         )}
       </div>
-      <div style={{ position: 'absolute', top: 16, right: 16 }}>
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50">
-          <div className="bg-slate-800/60 rounded-full px-2 py-1 inline-block">
-            <MinigameTimer remainingSeconds={session?.remainingSeconds ?? null} triesLeft={session?.triesLeft ?? null} />
-          </div>
-        </div>
-      </div>
-
+      
       {/* Buttons */}
       <div className="mt-6 flex items-center gap-3">
         <button
@@ -247,9 +230,16 @@ export default function LightGrid({
         >
           Submit
         </button>
+        <button
+          onClick={handleSkip}
+          className="flex items-center gap-2 px-4 py-2 border border-slate-700 bg-[#1b2a3a] rounded-lg hover:bg-[#2c3e50] text-gray-200 shadow-md"
+        >
+          <ChevronsRight size={18} />
+          Skip
+        </button>
       </div>
 
-      {/* ✅ Result message */}
+      {/* Result message */}
       {resultMsg && (
         <div
           className={`mt-4 text-xl font-semibold transition-all duration-300 ${

@@ -19,10 +19,6 @@ const COLORS = {
   GOAL: "from-yellow-300 to-green-400",
 };
 
-/*const COLORS = {
-    GOAL: "from-yellow-300 to-green-400",
-};*/
-
 const INITIAL_BLOCKS = [
   { id: "A", cells: [{ r: 1, c: 0 }, { r: 1, c: 1 }, { r: 1, c: 2 }, { r: 2, c: 0 }, { r: 2, c: 1 }, { r: 2, c: 2 },  { r: 3, c: 0 }, { r: 3, c: 1 }, { r: 3, c: 2 }] },
   { id: "B", cells: [{ r: 0, c: 3 }] },
@@ -66,6 +62,13 @@ export default function SlidingBlocks({ config, onComplete, session, sessionApi 
   const containerRef = useRef(null);
   const [drag, setDrag] = useState(null);
   const [, force] = useState(0);
+
+  // 🔹 NEW: Function to handle skipping the puzzle
+  const handleSkip = () => {
+    if (onComplete) {
+      onComplete(); // Signal to the parent component that the user is done
+    }
+  };
 
   const buildOccupancy = (skipId) => {
     const grid = Array.from({ length: GRID }, () => Array(GRID).fill(null));
@@ -178,14 +181,23 @@ export default function SlidingBlocks({ config, onComplete, session, sessionApi 
   return (
     <div className="min-h-screen flex items-center mt-18 justify-center bg-slate-100 p-6">
       <div className="max-w-[720px] w-full">
-        <div className="flex justify-between mb-4">
+        <div className="flex justify-between items-center mb-4">
           <h1 className="font-semibold">Sliding Puzzle - Straight Line Only</h1>
-          <button
-            className="border px-3 py-1 rounded bg-white"
-            onClick={() => { setBlocks(INITIAL_BLOCKS); setWon(false); }}
-          >
-            Reset
-          </button>
+          {/* 🔹 NEW: Wrapper for buttons and the new Skip button */}
+          <div className="flex items-center gap-2">
+            <button
+              className="border px-3 py-1 rounded bg-white"
+              onClick={() => { setBlocks(INITIAL_BLOCKS); setWon(false); }}
+            >
+              Reset
+            </button>
+            <button
+              className="border px-3 py-1 rounded bg-red-100 text-red-700 font-medium"
+              onClick={handleSkip}
+            >
+              Skip
+            </button>
+          </div>
         </div>
 
         <div ref={containerRef} className="relative aspect-square bg-white border rounded shadow overflow-hidden">
@@ -198,18 +210,18 @@ export default function SlidingBlocks({ config, onComplete, session, sessionApi 
         <div className="absolute inset-0 z-0">
             {GOAL_BLOCK.cells.map(({ r, c }, i) => (
                 <div
-                        key={i}
-                        className={`absolute bg-gradient-to-r ${COLORS.GOAL} flex items-center justify-center text-white font-bold`}
-                        style={{
-                            left: `${(c / GRID) * 100}%`,
-                            top: `${(r / GRID) * 100}%`,
-                            width: `${100 / GRID}%`,
-                            height: `${100 / GRID}%`,
-                            opacity: won ? 1 : 0.3,
-                            transition: "opacity 0.3s",
-                        }}
-                    >
-                        {won && "⭐"}
+                      key={i}
+                      className={`absolute bg-gradient-to-r ${COLORS.GOAL} flex items-center justify-center text-white font-bold`}
+                      style={{
+                          left: `${(c / GRID) * 100}%`,
+                          top: `${(r / GRID) * 100}%`,
+                          width: `${100 / GRID}%`,
+                          height: `${100 / GRID}%`,
+                          opacity: won ? 1 : 0.3,
+                          transition: "opacity 0.3s",
+                      }}
+                  >
+                      {won && "⭐"}
             </div>
         ))}
         </div>
