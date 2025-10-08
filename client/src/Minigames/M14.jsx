@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import MinigameTimer from '../components/MinigameTimer';
-import { RotateCw } from 'lucide-react';
+import { RotateCw, ChevronsRight } from 'lucide-react';
 import lightbg from "../assets/lightbg.png";
 import mirror from "../assets/mirrorltor.png";
 
 const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
-  // Mirror positions (row, col) - 0-indexed
+  // ... (all the game logic remains the same) ...
+
   const mirrorPositions = [
     [0, 0], [0, 2], [0, 4], [0, 7],
     [1, 3], [1, 5], [1, 7],
@@ -16,7 +17,6 @@ const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
     [6, 3], [6, 5],
   ];
 
-  // Initialize mirrors with left-to-right diagonal (/) orientation
   const initMirrors = () => {
     const mirrors = {};
     mirrorPositions.forEach(([row, col]) => {
@@ -29,6 +29,12 @@ const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
   const [lightPath, setLightPath] = useState([]);
   const [hasWon, setHasWon] = useState(false);
 
+  const handleSkip = () => {
+    if (onComplete) {
+      onComplete();
+    }
+  };
+
   const rotateMirror = (row, col) => {
     const key = `${row}-${col}`;
     setMirrors(prev => ({
@@ -38,83 +44,67 @@ const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
   };
 
   const calculateLightPath = () => {
-  const path = [];
-  let row = -1; // Start above the grid
-  let col = 3; // Column 4 (0-indexed: 3)
-  let direction = 'down'; // down, up, left, right
+    const path = [];
+    let row = -1;
+    let col = 3;
+    let direction = 'down';
 
-  path.push({ row, col, type: 'source' });
+    path.push({ row, col, type: 'source' });
+    const maxSteps = 100;
+    let steps = 0;
+    const mirrorsUsed = new Set();
 
-  const maxSteps = 100;
-  let steps = 0;
+    while (steps < maxSteps) {
+      steps++;
+      if (direction === 'down') row++;
+      else if (direction === 'up') row--;
+      else if (direction === 'left') col--;
+      else if (direction === 'right') col++;
 
-  const mirrorsUsed = new Set();
-
-  while (steps < maxSteps) {
-    steps++;
-
-    // Move in current direction
-    if (direction === 'down') row++;
-    else if (direction === 'up') row--;
-    else if (direction === 'left') col--;
-    else if (direction === 'right') col++;
-
-    // Check bounds
-    if (row < 0 || row >= 7 || col < 0 || col >= 8) {
-      path.push({ row, col, type: 'end' });
-      break;
-    }
-
-    const key = `${row}-${col}`;
-
-    // Check if we hit the target
-    if (row === 6 && col === 7) {
-      path.push({ row, col, type: 'target' });
-
-      // 🧠 Check if all mirrors were used
-      const allUsed = mirrorPositions.every(([r, c]) =>
-        mirrorsUsed.has(`${r}-${c}`)
-      );
-
-      return { path, won: allUsed };
-    }
-
-    // Check for mirror
-    if (mirrors[key] !== undefined) {
-      const orientation = mirrors[key];
-      path.push({ row, col, type: 'mirror', orientation });
-      mirrorsUsed.add(key); // ✅ Track mirror usage
-
-      // Calculate reflection
-      if (orientation === 0) { // \
-        if (direction === 'down') direction = 'right';
-        else if (direction === 'up') direction = 'left';
-        else if (direction === 'left') direction = 'up';
-        else if (direction === 'right') direction = 'down';
-      } else if (orientation === 1) { // -
-        if (direction === 'down' || direction === 'up') {
-          path.push({ row, col, type: 'end' });
-          break;
-        }
-      } else if (orientation === 2) { // |
-        if (direction === 'left' || direction === 'right') {
-          path.push({ row, col, type: 'end' });
-          break;
-        }
-      } else if (orientation === 3) { // /
-        if (direction === 'down') direction = 'left';
-        else if (direction === 'up') direction = 'right';
-        else if (direction === 'left') direction = 'down';
-        else if (direction === 'right') direction = 'up';
+      if (row < 0 || row >= 7 || col < 0 || col >= 8) {
+        path.push({ row, col, type: 'end' });
+        break;
       }
-    } else {
-      path.push({ row, col, type: 'path' });
+
+      const key = `${row}-${col}`;
+      if (row === 6 && col === 7) {
+        path.push({ row, col, type: 'target' });
+        const allUsed = mirrorPositions.every(([r, c]) => mirrorsUsed.has(`${r}-${c}`));
+        return { path, won: allUsed };
+      }
+
+      if (mirrors[key] !== undefined) {
+        const orientation = mirrors[key];
+        path.push({ row, col, type: 'mirror', orientation });
+        mirrorsUsed.add(key);
+
+        if (orientation === 0) { // \
+          if (direction === 'down') direction = 'right';
+          else if (direction === 'up') direction = 'left';
+          else if (direction === 'left') direction = 'up';
+          else if (direction === 'right') direction = 'down';
+        } else if (orientation === 1) { // -
+          if (direction === 'down' || direction === 'up') {
+            path.push({ row, col, type: 'end' });
+            break;
+          }
+        } else if (orientation === 2) { // |
+          if (direction === 'left' || direction === 'right') {
+            path.push({ row, col, type: 'end' });
+            break;
+          }
+        } else if (orientation === 3) { // /
+          if (direction === 'down') direction = 'left';
+          else if (direction === 'up') direction = 'right';
+          else if (direction === 'left') direction = 'down';
+          else if (direction === 'right') direction = 'up';
+        }
+      } else {
+        path.push({ row, col, type: 'path' });
+      }
     }
-  }
-
-  return { path, won: false };
-};
-
+    return { path, won: false };
+  };
 
   useEffect(() => {
     const { path, won } = calculateLightPath();
@@ -122,52 +112,21 @@ const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
     setHasWon(won);
   }, [mirrors]);
 
-  const getMirrorSymbol = (orientation) => {
-    switch(orientation) {
-      case 0: return '\\';
-      case 1: return '—';
-      case 2: return '|';
-      case 3: return '/';
-      default: return '\\';
-    }
-  };
-
-  const isInPath = (row, col) => {
-    return lightPath.some(p => p.row === row && p.col === col && p.type !== 'source');
-  };
-
-  const getLightBeamSegments = () => {
-    const segments = [];
-    for (let i = 0; i < lightPath.length - 1; i++) {
-      const current = lightPath[i];
-      const next = lightPath[i + 1];
-      
-      if (current.type === 'source' || next.type === 'end') continue;
-      
-      segments.push({
-        from: current,
-        to: next
-      });
-    }
-    return segments;
-  };
-
   const resetGame = () => {
     setMirrors(initMirrors());
     setHasWon(false);
   };
 
   const getRotationDegrees = (orientation) => {
-  switch (orientation) {
-    case 3: return 0;     // '/' - default image orientation
-    case 1: return -135;    // '—' - horizontal
-    case 2: return -225;   // '|' - vertical
-    case 0: return -90;   // '\' - backslash
-    default: return 0;
-  }
-};
+    switch (orientation) {
+      case 3: return 0;
+      case 1: return -135;
+      case 2: return -225;
+      case 0: return -90;
+      default: return 0;
+    }
+  };
 
-  // Auto fail on expiry — mark local UI state and let loader finalize
   useEffect(() => {
     if (!session || session.completed) return;
     if (session.remainingSeconds === 0) {
@@ -175,29 +134,31 @@ const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
     }
   }, [session]);
 
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-8">
-  <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50">
-    <div className="bg-slate-800/60 rounded-full px-2 py-1 inline-block">
-      <MinigameTimer remainingSeconds={session?.remainingSeconds ?? null} triesLeft={session?.triesLeft ?? null} />
-    </div>
-  </div>
       <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl">
-        <h1 className="text-4xl font-bold text-white mb-2 text-center">Mirror Puzzle</h1>
-  <p className="text-white/80 mb-4 text-center">Guide the light to the bottom-right corner!</p>
-
-        <div className="mb-6 relative">
-          {/* Light source indicator */}
-          <div className="absolute -top-8 left-0 w-full flex justify-center">
-            <div 
-                className="w-12 h-8 bg-yellow-400 rounded-t-full shadow-lg flex items-center justify-center"
-                style={{ position: "absolute", left: `${3 * 56 + 28 - 10}px` }}
-            >
-            <div className="w-3 h-3 bg-yellow-200 rounded-full animate-pulse"></div>
-            </div>
+        
+        {/* ✨ Corrected Timer Block ✨ */}
+        <div className="flex justify-center mb-4">
+          <div className="bg-slate-800/60 rounded-full px-2 py-1 inline-block">
+            <MinigameTimer remainingSeconds={session?.remainingSeconds ?? null} triesLeft={session?.triesLeft ?? null} />
+          </div>
         </div>
 
+        <h1 className="text-4xl font-bold text-white mb-2 text-center">Mirror Puzzle</h1>
+        <p className="text-white/80 mb-10 text-center">Guide the light to the bottom-right corner!</p>
 
+        {/* ... (rest of the JSX is unchanged) ... */}
+        <div className="mb-6 relative">
+          <div className="absolute -top-8 left-0 w-full flex justify-center">
+            <div
+              className="w-12 h-8 bg-yellow-400 rounded-t-full shadow-lg flex items-center justify-center"
+              style={{ position: "absolute", left: `${3 * 56 + 28 - 10}px` }}
+            >
+              <div className="w-3 h-3 bg-yellow-200 rounded-full animate-pulse"></div>
+            </div>
+          </div>
           <div
             className="inline-block p-4 rounded-xl relative"
             style={{
@@ -206,36 +167,26 @@ const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
               backgroundPosition: 'center',
             }}
           >
-            {/* SVG for continuous light beam */}
-            <svg 
-              className="absolute top-4 left-4 pointer-events-none" 
-              width={8 * 56} 
+            <svg
+              className="absolute top-4 left-4 pointer-events-none"
+              width={8 * 56}
               height={7 * 56}
               style={{ zIndex: 1 }}
             >
               <defs>
                 <filter id="glow">
-                  <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                  <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
                   <feMerge>
-                    <feMergeNode in="coloredBlur"/>
-                    <feMergeNode in="coloredBlur"/>
-                    <feMergeNode in="SourceGraphic"/>
+                    <feMergeNode in="coloredBlur" />
+                    <feMergeNode in="coloredBlur" />
+                    <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
               </defs>
-              
-              {/* Draw continuous light path */}
               {lightPath.length > 1 && (
                 <>
-                  {/* Outer glow */}
                   <polyline
-                    points={lightPath
-                        .map(p => {
-                            const x = p.x !== undefined ? p.x : p.col * 56 + 28;
-                            const y = p.y !== undefined ? p.y : p.row * 56 + 28;
-                            return `${x},${y}`;
-                        })
-                    .join(' ')}
+                    points={lightPath.map(p => `${p.col * 56 + 28},${p.row * 56 + 28}`).join(' ')}
                     fill="none"
                     stroke="rgba(251, 191, 36, 0.3)"
                     strokeWidth="12"
@@ -243,15 +194,8 @@ const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-                  {/* Middle glow */}
                   <polyline
-                    points={lightPath
-                        .map(p => {
-                            const x = p.x !== undefined ? p.x : p.col * 56 + 28;
-                            const y = p.y !== undefined ? p.y : p.row * 56 + 28;
-                            return `${x},${y}`;
-                        })
-                    .join(' ')}
+                    points={lightPath.map(p => `${p.col * 56 + 28},${p.row * 56 + 28}`).join(' ')}
                     fill="none"
                     stroke="rgba(251, 191, 36, 0.7)"
                     strokeWidth="6"
@@ -259,15 +203,8 @@ const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-                  {/* Core beam */}
                   <polyline
-                    points={lightPath
-                        .map(p => {
-                            const x = p.x !== undefined ? p.x : p.col * 56 + 28;
-                            const y = p.y !== undefined ? p.y : p.row * 56 + 28;
-                            return `${x},${y}`;
-                        })
-                    .join(' ')}
+                    points={lightPath.map(p => `${p.col * 56 + 28},${p.row * 56 + 28}`).join(' ')}
                     fill="none"
                     stroke="rgba(255, 255, 150, 1)"
                     strokeWidth="2"
@@ -277,16 +214,13 @@ const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
                 </>
               )}
             </svg>
-
             {[...Array(7)].map((_, row) => (
               <div key={row} className="flex">
                 {[...Array(8)].map((_, col) => {
                   const key = `${row}-${col}`;
                   const hasMirror = mirrors[key] !== undefined;
-                  const inPath = isInPath(row, col);
                   const isTarget = row === 6 && col === 7;
                   const pathPoint = lightPath.find(p => p.row === row && p.col === col);
-
                   return (
                     <div
                       key={col}
@@ -310,15 +244,12 @@ const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
                           />
                         </button>
                       )}
-                      
                       {pathPoint && pathPoint.type === 'target' && (
                         <div className="absolute w-4 h-4 bg-green-400 rounded-full shadow-lg shadow-green-400/50 animate-pulse"></div>
                       )}
-                      
                       {pathPoint && pathPoint.type === 'end' && !isTarget && (
                         <div className="absolute w-3 h-3 bg-red-400 rounded-full shadow-lg shadow-red-400/50"></div>
                       )}
-
                       {isTarget && (
                         <div className="absolute inset-0 flex items-center justify-center text-2xl">
                           🎯
@@ -340,11 +271,18 @@ const MirrorPuzzleGame = ({ config, onComplete, session, sessionApi }) => {
             <RotateCw size={20} />
             Reset Game
           </button>
+          <button
+            onClick={handleSkip}
+            className="flex items-center gap-2 bg-slate-600 hover:bg-slate-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors shadow-lg"
+          >
+            <ChevronsRight size={20} />
+            Skip
+          </button>
         </div>
 
         {hasWon && (
           <div className="bg-green-500 text-white px-6 py-3 rounded-lg mt-4 mb-4 text-center font-bold animate-pulse">
-             Victory! You solved the puzzle!
+            Victory! You solved the puzzle!
           </div>
         )}
 
