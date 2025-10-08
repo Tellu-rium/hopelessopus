@@ -1,4 +1,3 @@
-// SlidingBlocks.jsx
 import React, { useState, useRef, useEffect } from "react";
 
 const GRID = 7;
@@ -63,13 +62,6 @@ export default function SlidingBlocks({ config, onComplete, session, sessionApi 
   const [drag, setDrag] = useState(null);
   const [, force] = useState(0);
 
-  // 🔹 NEW: Function to handle skipping the puzzle
-  const handleSkip = () => {
-    if (onComplete) {
-      onComplete(); // Signal to the parent component that the user is done
-    }
-  };
-
   const buildOccupancy = (skipId) => {
     const grid = Array.from({ length: GRID }, () => Array(GRID).fill(null));
     blocks.forEach((b) => {
@@ -87,12 +79,10 @@ export default function SlidingBlocks({ config, onComplete, session, sessionApi 
     setWon(uncovered);
   };
 
-  // 🔹 Check win whenever blocks update
   useEffect(() => {
     checkWin();
   }, [blocks]);
 
-  // Auto-fail when backend timer expires — rely on loader
   useEffect(() => {
     if (!session || session.completed) return;
     if (session.remainingSeconds === 0) {
@@ -181,23 +171,14 @@ export default function SlidingBlocks({ config, onComplete, session, sessionApi 
   return (
     <div className="min-h-screen flex items-center mt-18 justify-center bg-slate-100 p-6">
       <div className="max-w-[720px] w-full">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between mb-4">
           <h1 className="font-semibold">Sliding Puzzle - Straight Line Only</h1>
-          {/* 🔹 NEW: Wrapper for buttons and the new Skip button */}
-          <div className="flex items-center gap-2">
-            <button
-              className="border px-3 py-1 rounded bg-white"
-              onClick={() => { setBlocks(INITIAL_BLOCKS); setWon(false); }}
-            >
-              Reset
-            </button>
-            <button
-              className="border px-3 py-1 rounded bg-red-100 text-red-700 font-medium"
-              onClick={handleSkip}
-            >
-              Skip
-            </button>
-          </div>
+          <button
+            className="border px-3 py-1 rounded bg-white"
+            onClick={() => { setBlocks(INITIAL_BLOCKS); setWon(false); }}
+          >
+            Reset
+          </button>
         </div>
 
         <div ref={containerRef} className="relative aspect-square bg-white border rounded shadow overflow-hidden">
@@ -207,7 +188,7 @@ export default function SlidingBlocks({ config, onComplete, session, sessionApi 
             ))}
           </div>
 
-        <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 z-0">
             {GOAL_BLOCK.cells.map(({ r, c }, i) => (
                 <div
                       key={i}
@@ -222,10 +203,9 @@ export default function SlidingBlocks({ config, onComplete, session, sessionApi 
                       }}
                   >
                       {won && "⭐"}
-            </div>
-        ))}
-        </div>
-
+                </div>
+            ))}
+          </div>
 
           {/* Movable blocks */}
           <div className="absolute inset-0 z-10">
@@ -252,7 +232,7 @@ export default function SlidingBlocks({ config, onComplete, session, sessionApi 
                     width: `${w}%`,
                     height: `${h}%`,
                     transform,
-                    transition: "none", // 🔹 no jitter
+                    transition: "none",
                   }}
                 >
                   {b.cells.map((cell, i) => {

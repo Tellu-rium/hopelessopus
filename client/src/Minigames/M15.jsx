@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useEffect } from "react";
 import MinigameTimer from '../components/MinigameTimer';
-import { ChevronsRight } from 'lucide-react';
 
-// ... (DEFAULT_TOP, DEFAULT_LEFT, CORRECT_SOLUTION constants remain the same)
+// NOTE: The CORRECT_SOLUTION and other constants are not shown here for brevity,
+// but they are included in the final component below.
+
 const DEFAULT_TOP = [
   [4], [2, 3], [7], [6, 1], [10],
   [3, 5], [8], [7], [4, 2], [5],
@@ -26,26 +27,19 @@ const CORRECT_SOLUTION = [
   [9, 4], [9, 5],
 ];
 
-
 export default function LightGrid({
   topNumbers = DEFAULT_TOP,
   leftNumbers = DEFAULT_LEFT,
   solution = CORRECT_SOLUTION,
-  cellSize = 40,      // 🔹 1. Increased cell size
-  leftWidth = 100,    // 🔹 2. Increased left clue area width
+  cellSize = 44,      // 🔹 Increased cell size
+  leftWidth = 110,    // 🔹 Increased left clue area width
   config,
   onComplete,
   session,
   sessionApi,
 }) {
-
-  const handleSkip = () => {
-    if (onComplete) {
-      onComplete();
-    }
-  };
   
-  // ... (game logic functions remain the same) ...
+  // Auto-fail when backend timer expires
   useEffect(() => {
     if (!session || session.completed) return;
     if (session.remainingSeconds === 0) {
@@ -62,9 +56,9 @@ export default function LightGrid({
   const [resultMsg, setResultMsg] = useState("");
 
   const COLORS = [
-    "#6b7489ff",
-    "#48d354ff",
-    "#c73939ff",
+    "#6b7489ff", // gray-blue (off)
+    "#48d354ff", // green (correct)
+    "#c73939ff", // red (wrong)
   ];
 
   const toggleCell = (r, c) => {
@@ -105,12 +99,11 @@ export default function LightGrid({
     }
   };
 
-
   const maxTopLines = useMemo(
     () => Math.max(...topNumbers.map((c) => c.length)),
     [topNumbers]
   );
-  const lineHeight = 22; // 🔹 3. Increased line height for top clues
+  const lineHeight = 24; // 🔹 Increased line height for top clues
   const topAreaHeight = maxTopLines * lineHeight + 8;
 
   const gridTemplateColumns = `${leftWidth}px ${Array(SIZE)
@@ -152,7 +145,7 @@ export default function LightGrid({
             {nums.map((n, i) => (
               <div
                 key={i}
-                className="text-base text-gray-300" // 🔹 4. Increased font size
+                className="text-lg text-gray-300" // 🔹 Increased font size
                 style={{ height: lineHeight, lineHeight: `${lineHeight}px` }}
               >
                 {n}
@@ -165,7 +158,7 @@ export default function LightGrid({
         {leftNumbers.map((nums, row) => (
           <div
             key={`left-${row}`}
-            className="flex items-center justify-end gap-[10px] pr-3 text-base text-gray-300" // 🔹 4. Increased font size
+            className="flex items-center justify-end gap-[10px] pr-3 text-lg text-gray-300" // 🔹 Increased font size
             style={{
               gridColumn: 1,
               gridRow: row + 2,
@@ -229,13 +222,6 @@ export default function LightGrid({
           className="px-4 py-2 border border-green-700 bg-[#1b2a3a] rounded-lg hover:bg-[#244c25] text-gray-200 shadow-md"
         >
           Submit
-        </button>
-        <button
-          onClick={handleSkip}
-          className="flex items-center gap-2 px-4 py-2 border border-slate-700 bg-[#1b2a3a] rounded-lg hover:bg-[#2c3e50] text-gray-200 shadow-md"
-        >
-          <ChevronsRight size={18} />
-          Skip
         </button>
       </div>
 
