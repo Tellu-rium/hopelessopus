@@ -1,0 +1,1 @@
+This is a clone of the original Acumen's Hopeless Opus project, originally hosted by org-iste. I was a core contributor to this MERN-stack project alongside [Advait, Pravar, Prayatshu, Arsh, Ayati, Ashwini]. It has been migrated here with permission.
